@@ -1,0 +1,25 @@
+{
+  "records": [
+    {
+      "timestamp": "2026-08-20T14:00:00Z",
+      "account_id": "SOC-USER-101",
+      "platform": "DARK_NET_FORUM",
+      "interaction_type": "MESSAGE_SENT",
+      "target_account": "SOC-USER-102"
+    },
+    {
+      "timestamp": "2026-08-20T14:05:20Z",
+      "account_id": "SOC-USER-102",
+      "platform": "DARK_NET_FORUM",
+      "interaction_type": "MESSAGE_RECEIVED",
+      "target_account": "SOC-USER-101"
+    },
+    {
+      "timestamp": "2026-08-21T11:30:00Z",
+      "account_id": "SOC-USER-101",
+      "platform": "CHAT_APP",
+      "interaction_type": "GROUP_JOINED",
+      "target_account": "CHANNEL-ALPHA"
+    }
+  ]
+}

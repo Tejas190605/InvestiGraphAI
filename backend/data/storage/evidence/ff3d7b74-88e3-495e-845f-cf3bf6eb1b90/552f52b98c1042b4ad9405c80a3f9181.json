@@ -1,0 +1,13 @@
+
+    {
+      "records": [
+        {
+          "timestamp": "2026-08-20T14:00:00Z",
+          "account_id": "SOC-USER-101",
+          "platform": "FORUM",
+          "interaction_type": "MESSAGE_SENT",
+          "target_account": "SOC-USER-102"
+        }
+      ]
+    }
+    
