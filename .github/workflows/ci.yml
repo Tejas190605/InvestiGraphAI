@@ -51,11 +51,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Next.js Production Build
-        run: pnpm build
-
       - name: TypeScript Typecheck
         run: pnpm typecheck
+
+      - name: Next.js Production Build
+        run: pnpm build
 
   quality:
     name: Code Hygiene & Formatting
