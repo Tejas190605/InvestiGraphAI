@@ -276,7 +276,7 @@ export function FindingsWorkspace({ caseId }: FindingsWorkspaceProps) {
                 <label className="block text-[10px] font-mono text-slate-400 mb-1">REVIEW ACTION</label>
                 <select
                   value={reviewAction}
-                  onChange={(e) => setReviewAction(e.target.value as any)}
+                  onChange={(e) => setReviewAction(e.target.value as "CONFIRM" | "REJECT" | "SUBMIT_FOR_REVIEW")}
                   className="w-full rounded border border-white/10 bg-[#131922] px-2.5 py-1.5 text-xs text-white font-mono outline-none"
                 >
                   <option value="CONFIRM">CONFIRM FINDING (VERIFIED LEAD)</option>

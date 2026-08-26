@@ -4,7 +4,7 @@ export interface CitationItem {
   label: string;
   source?: string | null;
   row?: number | null;
-  metadata?: Record<string, any> | null;
+  metadata?: Record<string, unknown> | null;
 }
 
 export interface AssistantResponse {
