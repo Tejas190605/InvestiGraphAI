@@ -27,7 +27,7 @@ Thumbs.db
 
 # Generated application files
 uploads/
-reports/
+/reports/
 data/generated/
 data/*.db
 *.db
