@@ -8,7 +8,7 @@ import {
   fetchEntityAnalyticsDetail,
   fetchTimelineAnalytics,
   fetchTransactionPatterns,
-} from "../../services/graph-analytics-api";
+} from "@/services/graph-analytics-api";
 import {
   AnalyticsOverviewResponse,
   CommunityItem,
@@ -18,7 +18,7 @@ import {
   EntityMetricItem,
   TimelineAnalyticsResponse,
   TransactionPatternsResponse,
-} from "../../types/graph_analytics";
+} from "@/types/graph_analytics";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { InspectorDrawer } from "@/components/ui/inspector-drawer";
