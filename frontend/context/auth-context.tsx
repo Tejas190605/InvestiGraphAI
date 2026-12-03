@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { loginApi, logoutApi, refreshApi } from "@/services/auth-api";
+import { demoSessionApi, loginApi, logoutApi, refreshApi } from "@/services/auth-api";
 import { User } from "@/types/auth";
 
 interface AuthContextType {
@@ -10,6 +10,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (identifier: string, password: string) => Promise<void>;
+  loginDemo: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -48,6 +49,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const loginDemo = async () => {
+    setIsLoading(true);
+    try {
+      const session = await demoSessionApi();
+      setUser(session.user);
+      setAccessToken(session.access_token);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const logout = async () => {
     setIsLoading(true);
     try {
@@ -69,6 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: !!user && !!accessToken,
         isLoading,
         login,
+        loginDemo,
         logout,
       }}
     >

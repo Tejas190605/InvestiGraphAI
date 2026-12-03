@@ -30,6 +30,15 @@ export async function loginApi(identifier: string, password: string): Promise<Se
   return handleResponse<SessionResponse>(response);
 }
 
+export async function demoSessionApi(): Promise<SessionResponse> {
+  const response = await fetch(`${API_BASE}/api/v1/auth/demo-session`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+  });
+  return handleResponse<SessionResponse>(response);
+}
+
 export async function refreshApi(): Promise<SessionResponse> {
   const response = await fetch(`${API_BASE}/api/v1/auth/refresh`, {
     method: "POST",

@@ -6,7 +6,7 @@ import { useAuth } from "@/context/auth-context";
 
 export function LoginForm() {
   const router = useRouter();
-  const { login, isAuthenticated, isLoading } = useAuth();
+  const { login, loginDemo, isAuthenticated, isLoading } = useAuth();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -102,6 +102,26 @@ export function LoginForm() {
           className="w-full rounded-lg bg-[#3dd3b2] px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-[#34be9f] active:scale-[0.99] disabled:opacity-50"
         >
           {isSubmitting ? "Signing in..." : "Sign in"}
+        </button>
+
+        <button
+          type="button"
+          disabled={isSubmitting}
+          onClick={async () => {
+            setError(null);
+            setIsSubmitting(true);
+            try {
+              await loginDemo();
+              router.push("/");
+            } catch (err: unknown) {
+              setError(err instanceof Error ? err.message : "Demo session failed.");
+            } finally {
+              setIsSubmitting(false);
+            }
+          }}
+          className="w-full rounded-lg border border-[#3dd3b2]/40 bg-[#3dd3b2]/10 px-4 py-2.5 text-sm font-semibold text-[#3dd3b2] transition hover:bg-[#3dd3b2]/20 disabled:opacity-50"
+        >
+          Launch Demo Workspace (Restricted Analyst)
         </button>
       </form>
 
