@@ -68,7 +68,7 @@
 - **Phase 2 — Authentication & RBAC:** Argon2id password hashing, JWT token rotation, `ADMIN`, `ANALYST`, and `VIEWER` roles.
 - **Phase 3 — Case Management:** Case CRUD, member assignment, status transition rules, soft archiving, IDOR case authorization.
 - **Phase 4 — Evidence Pipeline:** File upload, validation engine (CDR, IP_LOG, TRANSACTION, SOCIAL_MEDIA), SHA-256 checksum calculation, normalization engine.
-- **Phase 5 — Entity Resolution:** Identifier normalization, exact & fuzzy RapidFuzz matching, Candidate Match review, canonical profile merging.
+- **Phase 5 — Entity Resolution:** Identifier normalization, exact & fuzzy `difflib.SequenceMatcher` matching, Candidate Match review, canonical profile merging.
 - **Phase 6 — Neo4j Graph Engine:** Parameterized Cypher property graph projection, neighborhood queries, shortest path calculation (`max_depth=5`).
 - **Phase 7 — Graph Analytics:** PageRank centrality, degree hubs, Louvain community clusters, timeline transaction chains, transparent NetworkX fallback (`networkx-fallback`).
 - **Phase 8 — ML Anomaly Detection:** Scikit-learn `IsolationForest` model, 15 feature indicators, 0.0–1.0 Investigation Priority scoring, explainable risk indicator cards.

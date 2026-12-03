@@ -211,6 +211,9 @@ class DemoDataService:
             case_id=case.id,
             model_name="IsolationForest",
             model_version="1.0",
+            entity_count=3,
+            status="COMPLETED",
+            completed_at=now,
             created_by_id=user.id,
         )
         db.add(ml_run)
@@ -224,8 +227,20 @@ class DemoDataService:
             anomaly_score=0.91,
             investigation_score=0.91,
             priority="HIGH",
-            indicators_json=[{"indicator": "HIGH_RAPID_VELOCITY"}],
-            explanations_json=[{"explanation": "Rapid multi-hop financial transfer within 30 minutes."}],
+            raw_score=-0.22,
+            feature_snapshot_json={"transaction_velocity": 3.0, "shared_devices": 1.0},
+            indicators_json=[
+                {
+                    "code": "HIGH_RAPID_VELOCITY",
+                    "label": "Rapid Multi-Hop Transfer Sequence",
+                    "severity": "HIGH",
+                    "explanation": "Entity participated in chained account transfers within a 30-minute window.",
+                    "feature": "transaction_velocity",
+                    "value": 3.0,
+                    "threshold": 2.0,
+                }
+            ],
+            explanations_json=["Rapid multi-hop financial transfer within 30 minutes."],
         )
         db.add(score)
         db.commit()

@@ -1,9 +1,10 @@
+import { getApiV1Base } from "@/lib/api-base";
 import {
   AssistantResponse,
   ConversationResponse,
 } from "@/types/assistant";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const API_BASE = getApiV1Base();
 
 async function fetchWithAuth(url: string, token: string, options: RequestInit = {}) {
   const headers = {

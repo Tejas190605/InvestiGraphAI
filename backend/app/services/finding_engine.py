@@ -160,10 +160,10 @@ class FindingEngine:
         try:
             shared_ids = list(
                 db.execute(
-                    select(EntityIdentifier.value_normalized, func.count(EntityIdentifier.id))
+                    select(EntityIdentifier.normalized_value, func.count(EntityIdentifier.id))
                     .join(CanonicalEntity)
                     .where(CanonicalEntity.case_id == case_id)
-                    .group_by(EntityIdentifier.value_normalized)
+                    .group_by(EntityIdentifier.normalized_value)
                     .having(func.count(EntityIdentifier.id) > 1)
                 ).all()
             )
@@ -268,8 +268,9 @@ class FindingEngine:
                             )
                             rec = "Inspect timestamp sequence and transaction amounts across these records."
                             basis = {"sequence_entities": [r1.entity, r2.entity, r3.entity], "window_seconds": time_delta}
+                            evd_ref = r1.evidence.evidence_id if getattr(r1, "evidence", None) else str(r1.evidence_id)
                             sources = [
-                                {"source_type": "EVIDENCE", "reference_id": r1.source, "source_metadata": {"row": r1.source_row}},
+                                {"source_type": "EVIDENCE", "reference_id": evd_ref, "source_metadata": {"row": r1.source_row}},
                             ]
 
                             validator.validate_finding_data(case_id, FindingType.RAPID_TRANSACTION_CHAIN.value, FindingSeverity.HIGH.value, 0.88, title, summary, rec, sources)

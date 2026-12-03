@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     refresh_token_days: int = 7
     auth_cookie_name: str = "investigraph_refresh"
     auth_cookie_secure: bool = False
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     evidence_storage_path: str = "./data/storage/evidence"
     max_upload_size_mb: int = 50
 

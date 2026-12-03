@@ -1,4 +1,6 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+import { getApiV1Base } from "@/lib/api-base";
+
+const API_URL = getApiV1Base();
 
 export interface ComponentHealth {
   status: "healthy" | "degraded" | "unavailable";

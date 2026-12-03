@@ -47,9 +47,9 @@ This document details the software libraries, frameworks, database systems, and 
 |---------|---------|---------|
 | **React** | `^19.1` | User interface component library |
 | **Tailwind CSS** | `^3.4` | Utility-first styling enforcing Level 0–2 surface hierarchy |
-| **Cytoscape.js** | `^3.30` | Interactive property graph visualization canvas |
+| **Graph Workspace** | Custom React + Tailwind | Interactive node-relationship inspection, type filtering, and shortest-path UI |
 | **Recharts** | `^3.10` | Data visualization charts (timeline area charts, anomaly distribution bar charts) |
-| **Lucide React** | `^0.475` | Crisp, modern technical vector icons |
+| **SVG Icons** | Custom (`components/ui/icons.tsx`) | Lightweight inline vector iconography |
 
 ---
 

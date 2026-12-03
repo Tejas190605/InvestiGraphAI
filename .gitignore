@@ -30,4 +30,7 @@ uploads/
 /reports/
 data/generated/
 data/*.db
+backend/data/*.db
+backend/data/storage/
+*.egg-info/
 *.db

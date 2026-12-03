@@ -1,3 +1,4 @@
+import { getApiOrigin } from "@/lib/api-base";
 import {
   GraphData,
   GraphProjectionResult,
@@ -5,7 +6,7 @@ import {
   PathData,
 } from "@/types/graph";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE_URL = getApiOrigin();
 
 async function getAuthHeaders(token?: string): Promise<Record<string, string>> {
   const headers: Record<string, string> = {

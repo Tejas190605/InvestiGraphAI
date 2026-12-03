@@ -538,3 +538,121 @@ def test_report_builder_snapshot_includes_findings(db: Session, test_case: Case,
     assert report.data_snapshot is not None
     assert "findings_overview" in report.data_snapshot
     assert report.data_snapshot["findings_overview"]["total"] >= 1
+
+
+# 19. Regression: Shared Identifier & Rapid Transaction Chain Finding Generation
+def test_shared_identifier_and_rapid_chain_finding_generation(db: Session, test_case: Case, test_user: User):
+    evd = Evidence(
+        id=uuid.uuid4(),
+        case_id=test_case.id,
+        evidence_id="EVD-9902",
+        filename="chain_sample.csv",
+        storage_path="data/synthetic/chain_sample.csv",
+        source_type=SourceType.TRANSACTION.value,
+        evidence_type="CSV",
+        record_count=3,
+        file_hash="a" * 64,
+        processing_status="PROCESSED",
+        uploaded_by_id=test_user.id,
+    )
+    db.add(evd)
+    db.commit()
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    records = [
+        EvidenceRecord(
+            id=uuid.uuid4(),
+            evidence_id=evd.id,
+            case_id=test_case.id,
+            source="chain_sample.csv",
+            source_row=1,
+            source_type=SourceType.TRANSACTION.value,
+            entity="ACC-A",
+            entity_type="ACCOUNT",
+            target="ACC-B",
+            target_type="ACCOUNT",
+            relationship="TRANSFERRED_TO",
+            timestamp=now - datetime.timedelta(minutes=20),
+        ),
+        EvidenceRecord(
+            id=uuid.uuid4(),
+            evidence_id=evd.id,
+            case_id=test_case.id,
+            source="chain_sample.csv",
+            source_row=2,
+            source_type=SourceType.TRANSACTION.value,
+            entity="ACC-B",
+            entity_type="ACCOUNT",
+            target="ACC-C",
+            target_type="ACCOUNT",
+            relationship="TRANSFERRED_TO",
+            timestamp=now - datetime.timedelta(minutes=10),
+        ),
+        EvidenceRecord(
+            id=uuid.uuid4(),
+            evidence_id=evd.id,
+            case_id=test_case.id,
+            source="chain_sample.csv",
+            source_row=3,
+            source_type=SourceType.TRANSACTION.value,
+            entity="ACC-C",
+            entity_type="ACCOUNT",
+            target="ACC-D",
+            target_type="ACCOUNT",
+            relationship="TRANSFERRED_TO",
+            timestamp=now - datetime.timedelta(minutes=5),
+        ),
+    ]
+    db.add_all(records)
+    db.commit()
+
+    from app.models.entity import EntityIdentifier
+
+    ent1 = CanonicalEntity(id=uuid.uuid4(), case_id=test_case.id, entity_id="ENT-S1", canonical_name="Entity S1", entity_type="ACCOUNT")
+    ent2 = CanonicalEntity(id=uuid.uuid4(), case_id=test_case.id, entity_id="ENT-S2", canonical_name="Entity S2", entity_type="ACCOUNT")
+    db.add_all([ent1, ent2])
+    db.commit()
+
+    id1 = EntityIdentifier(
+        id=uuid.uuid4(),
+        entity_id=ent1.id,
+        case_id=test_case.id,
+        identifier_type="DEVICE",
+        normalized_value="dev-shared-01",
+        original_value="DEV-SHARED-01",
+        source_evidence_id=evd.id,
+        source_record_id=records[0].id,
+    )
+    id2 = EntityIdentifier(
+        id=uuid.uuid4(),
+        entity_id=ent2.id,
+        case_id=test_case.id,
+        identifier_type="DEVICE",
+        normalized_value="dev-shared-01",
+        original_value="DEV-SHARED-01",
+        source_evidence_id=evd.id,
+        source_record_id=records[1].id,
+    )
+    db.add_all([id1, id2])
+    db.commit()
+
+    engine = FindingEngine(Settings(jwt_secret="test_secret"))
+    findings = engine.generate_case_findings(db, test_case.id, test_user)
+    finding_types = {f.finding_type for f in findings}
+    assert FindingType.SHARED_IDENTIFIER.value in finding_types
+    assert FindingType.RAPID_TRANSACTION_CHAIN.value in finding_types
+
+
+# 20. Regression: DemoDataService creates schema-valid AnomalySummaryResponse
+def test_demo_data_anomaly_summary_schema_valid(db: Session):
+    from app.services.anomaly_detection import AnomalyDetectionService
+    from app.services.demo_data import DemoDataService
+
+    case, count = DemoDataService.create_demo_case(db)
+    assert count >= 2
+    user = DemoDataService.get_or_create_demo_user(db)
+    summary = AnomalyDetectionService(Settings(jwt_secret="test_secret")).get_case_summary(
+        db=db, case_id=case.id, current_user=user
+    )
+    assert summary.total_entities_analyzed >= 1
+    assert summary.top_anomalous_entities[0].indicators[0].code == "HIGH_RAPID_VELOCITY"

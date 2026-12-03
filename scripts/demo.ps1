@@ -14,10 +14,12 @@ if (-not (Test-Path $pythonCmd)) {
 }
 
 Write-Host "[1/4] Running synthetic demo data generator CLI..." -ForegroundColor Yellow
-& $pythonCmd -m app.cli.demo_data --reset
+Push-Location $backendDir
+& ".\.venv\Scripts\python.exe" -m app.cli.demo_data
 
 Write-Host "[2/4] Running automated backend test suite..." -ForegroundColor Yellow
-& $pythonCmd -m pytest
+& ".\.venv\Scripts\python.exe" -m pytest
+Pop-Location
 
 Write-Host "[3/4] Running frontend typecheck..." -ForegroundColor Yellow
 Set-Location frontend

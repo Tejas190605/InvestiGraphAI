@@ -1,3 +1,4 @@
+import { getApiV1Base } from "@/lib/api-base";
 import {
   AnalyticsOverviewResponse,
   CommunityItem,
@@ -8,11 +9,22 @@ import {
   TransactionPatternsResponse,
 } from "../types/graph_analytics";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+const API_BASE_URL = getApiV1Base();
 
-export async function fetchAnalyticsOverview(caseId: string): Promise<AnalyticsOverviewResponse> {
+function buildHeaders(token?: string): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+export async function fetchAnalyticsOverview(
+  caseId: string,
+  token?: string
+): Promise<AnalyticsOverviewResponse> {
   const res = await fetch(`${API_BASE_URL}/cases/${caseId}/analytics/overview`, {
-    headers: { "Content-Type": "application/json" },
+    headers: buildHeaders(token),
     credentials: "include",
   });
   if (!res.ok) {
@@ -26,13 +38,14 @@ export async function fetchPageRank(
   caseId: string,
   topN = 10,
   minScore = 0,
-  entityType?: string
+  entityType?: string,
+  token?: string
 ): Promise<EntityMetricItem[]> {
   const params = new URLSearchParams({ top_n: String(topN), min_score: String(minScore) });
   if (entityType) params.append("entity_type", entityType);
 
   const res = await fetch(`${API_BASE_URL}/cases/${caseId}/analytics/pagerank?${params.toString()}`, {
-    headers: { "Content-Type": "application/json" },
+    headers: buildHeaders(token),
     credentials: "include",
   });
   if (!res.ok) {
@@ -45,13 +58,14 @@ export async function fetchPageRank(
 export async function fetchCentrality(
   caseId: string,
   topN = 10,
-  entityType?: string
+  entityType?: string,
+  token?: string
 ): Promise<{ degree_centrality: DegreeCentralityItem[]; betweenness_centrality: EntityMetricItem[] }> {
   const params = new URLSearchParams({ top_n: String(topN) });
   if (entityType) params.append("entity_type", entityType);
 
   const res = await fetch(`${API_BASE_URL}/cases/${caseId}/analytics/centrality?${params.toString()}`, {
-    headers: { "Content-Type": "application/json" },
+    headers: buildHeaders(token),
     credentials: "include",
   });
   if (!res.ok) {
@@ -61,9 +75,9 @@ export async function fetchCentrality(
   return res.json();
 }
 
-export async function fetchCommunities(caseId: string): Promise<CommunityItem[]> {
+export async function fetchCommunities(caseId: string, token?: string): Promise<CommunityItem[]> {
   const res = await fetch(`${API_BASE_URL}/cases/${caseId}/analytics/communities`, {
-    headers: { "Content-Type": "application/json" },
+    headers: buildHeaders(token),
     credentials: "include",
   });
   if (!res.ok) {
@@ -76,7 +90,8 @@ export async function fetchCommunities(caseId: string): Promise<CommunityItem[]>
 export async function fetchTransactionPatterns(
   caseId: string,
   highValueThreshold = 10000,
-  chainWindowHours = 24
+  chainWindowHours = 24,
+  token?: string
 ): Promise<TransactionPatternsResponse> {
   const params = new URLSearchParams({
     high_value_threshold: String(highValueThreshold),
@@ -84,7 +99,7 @@ export async function fetchTransactionPatterns(
   });
 
   const res = await fetch(`${API_BASE_URL}/cases/${caseId}/analytics/transactions?${params.toString()}`, {
-    headers: { "Content-Type": "application/json" },
+    headers: buildHeaders(token),
     credentials: "include",
   });
   if (!res.ok) {
@@ -97,14 +112,15 @@ export async function fetchTransactionPatterns(
 export async function fetchTimelineAnalytics(
   caseId: string,
   startDate?: string,
-  endDate?: string
+  endDate?: string,
+  token?: string
 ): Promise<TimelineAnalyticsResponse> {
   const params = new URLSearchParams();
   if (startDate) params.append("start_date", startDate);
   if (endDate) params.append("end_date", endDate);
 
   const res = await fetch(`${API_BASE_URL}/cases/${caseId}/analytics/timeline?${params.toString()}`, {
-    headers: { "Content-Type": "application/json" },
+    headers: buildHeaders(token),
     credentials: "include",
   });
   if (!res.ok) {
@@ -116,10 +132,11 @@ export async function fetchTimelineAnalytics(
 
 export async function fetchEntityAnalyticsDetail(
   caseId: string,
-  entityId: string
+  entityId: string,
+  token?: string
 ): Promise<EntityAnalyticsDetailResponse> {
   const res = await fetch(`${API_BASE_URL}/cases/${caseId}/analytics/entities/${entityId}`, {
-    headers: { "Content-Type": "application/json" },
+    headers: buildHeaders(token),
     credentials: "include",
   });
   if (!res.ok) {

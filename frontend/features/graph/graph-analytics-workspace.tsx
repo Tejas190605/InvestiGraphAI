@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { useAuth } from "@/context/auth-context";
 import {
   fetchAnalyticsOverview,
   fetchCommunities,
@@ -31,6 +32,7 @@ interface GraphAnalyticsWorkspaceProps {
 }
 
 export function GraphAnalyticsWorkspace({ caseId, caseCode, onFocusEntityInGraph }: GraphAnalyticsWorkspaceProps) {
+  const { accessToken } = useAuth();
   const [overview, setOverview] = useState<AnalyticsOverviewResponse | null>(null);
   const [communities, setCommunities] = useState<CommunityItem[]>([]);
   const [transactions, setTransactions] = useState<TransactionPatternsResponse | null>(null);
@@ -43,16 +45,17 @@ export function GraphAnalyticsWorkspace({ caseId, caseCode, onFocusEntityInGraph
   const [activeTab, setActiveTab] = useState<"overview" | "centrality" | "communities" | "transactions" | "timeline">("overview");
   const [txSubTab, setTxSubTab] = useState<"high_value" | "repeated" | "rapid" | "fan_in" | "fan_out">("high_value");
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
+    if (!accessToken) return;
     try {
       setLoading(true);
       setError(null);
 
       const [ovData, commData, txData, timeData] = await Promise.all([
-        fetchAnalyticsOverview(caseId),
-        fetchCommunities(caseId),
-        fetchTransactionPatterns(caseId),
-        fetchTimelineAnalytics(caseId),
+        fetchAnalyticsOverview(caseId, accessToken),
+        fetchCommunities(caseId, accessToken),
+        fetchTransactionPatterns(caseId, 10000, 24, accessToken),
+        fetchTimelineAnalytics(caseId, undefined, undefined, accessToken),
       ]);
 
       setOverview(ovData);
@@ -65,16 +68,16 @@ export function GraphAnalyticsWorkspace({ caseId, caseCode, onFocusEntityInGraph
     } finally {
       setLoading(false);
     }
-  };
+  }, [accessToken, caseId]);
 
   useEffect(() => {
     loadData();
-  }, [caseId]);
+  }, [loadData]);
 
   const handleInspectEntity = async (entityId: string) => {
     setSelectedEntityId(entityId);
     try {
-      const detail = await fetchEntityAnalyticsDetail(caseId, entityId);
+      const detail = await fetchEntityAnalyticsDetail(caseId, entityId, accessToken || undefined);
       setEntityDetail(detail);
     } catch {
       setEntityDetail(null);

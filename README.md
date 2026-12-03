@@ -1,165 +1,169 @@
-# InvestiGraph AI — Digital Evidence Correlation & Investigation Platform
+# InvestiGraph AI — Graph-Based Investigation & Evidence Workbench
 
-> **InvestiGraph AI is a portfolio-grade digital investigation workbench that transforms heterogeneous evidence into canonical entities, multi-relational graphs, structural analytics, explainable anomaly priorities, grounded AI-assisted analysis, human-reviewed findings, and auditable investigation reports.**
+InvestiGraph AI correlates multi-source investigation records (Call Detail Records, financial transfers, IP logs, and device logins) into canonical entities, case-scoped relationship graphs, structural network analytics, Isolation Forest anomaly priorities, grounded AI summaries, and human-reviewed PDF reports.
 
-[![Backend Tests](https://img.shields.io/badge/pytest-106%20PASSED-emerald?style=for-the-badge&logo=pytest)](backend)
-[![Frontend Typecheck](https://img.shields.io/badge/TypeScript-STRICT%20PASSED-blue?style=for-the-badge&logo=typescript)](frontend)
-[![Build Status](https://img.shields.io/badge/Next.js%2015-BUILD%20SUCCESS-black?style=for-the-badge&logo=nextdotjs)](frontend)
-[![CI Pipeline](https://img.shields.io/badge/CI-CONFIGURED-purple?style=for-the-badge&logo=githubactions)](.github/workflows/ci.yml)
-[![Design System](https://img.shields.io/badge/Design%20System-LEVEL%200--2%20SURFACES-3dd3b2?style=for-the-badge)](docs/DESIGN_SYSTEM.md)
+> **Analytical Guardrail:** InvestiGraph AI assists human analysts with prioritization and provenance tracking. Anomaly scores and centrality metrics are statistical signals, not evidence of guilt or legal attribution, and all findings require explicit human review.
 
----
-
-## 🎯 Executive Overview
-
-InvestiGraph AI assists intelligence analysts and investigators in correlating complex multi-source evidence (Call Detail Records, financial transaction logs, IP access logs, device logins). It automates entity resolution, builds multi-relational Neo4j graph networks, computes PageRank and Louvain structural analytics, calculates Isolation Forest ML anomaly scores, queries a local grounded GraphRAG AI copilot, and compiles human-confirmed findings into versioned PDF reports.
-
-> **Key Rule:** InvestiGraph AI **assists analysts; it never determines guilt or identity**. All AI statements are grounded with explicit citation chips, and all findings require human review.
+[![CI Pipeline](https://github.com/Tejas190605/InvestiGraphAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Tejas190605/InvestiGraphAI/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 ---
 
-## 🚀 Quick Start & Reproducibility
+## Key Implemented Features
 
-### Option A: Docker Compose (Recommended)
-
-1. **Clone Repository & Copy Environment Configuration:**
-   ```bash
-   git clone https://github.com/user/InvestiGraphAI.git
-   cd InvestiGraphAI
-   cp .env.example .env
-   ```
-
-2. **Start Services via Docker Compose:**
-   ```bash
-   docker compose up -d
-   ```
-
-3. **Run Migrations & Seed Synthetic Case (`CASE-DEMO-001`):**
-   ```bash
-   docker compose exec backend alembic upgrade head
-   docker compose exec backend python -m app.cli.demo_data --reset
-   ```
-
-4. **Access Applications:**
-   - **Frontend Workbench:** `http://localhost:3000/login`
-   - **Credentials:** `demo_investigator` / `DemoPassword123!`
+- **Evidence Ingestion & Provenance (`backend/app/services/evidence.py`):** CSV/JSON upload validation, SHA-256 checksum generation, UUID-scoped storage, and canonical `evidence_records` normalization.
+- **Entity Resolution (`backend/app/services/entity_resolution.py`):** Identifier normalization (phones, emails, IPs, wallets, devices, accounts), exact identifier grouping, and fuzzy `difflib.SequenceMatcher` match candidates for analyst approval/rejection.
+- **Graph Projection & Fallback Analytics (`backend/app/services/graph_analytics.py`):** Optional Neo4j Cypher projection with automatic `NetworkX` fallback (`PageRank`, degree centrality, Louvain community detection, shortest paths, and transaction-chain rules).
+- **Explainable ML Anomaly Prioritization (`backend/app/services/anomaly_detection.py`):** `StandardScaler` + `IsolationForest(n_estimators=200)` across 15 entity features with `INSUFFICIENT_DATA` guarding when fewer than 5 entities exist.
+- **Grounded AI Copilot (`backend/app/ai/assistant.py`):** Case-scoped read-only retrieval tools, prompt-injection boundaries treating evidence as untrusted text, citation verification, and deterministic `FakeLLMProvider` fallback when Ollama is offline.
+- **Human Review & PDF Reporting (`backend/app/services/finding_engine.py`, `report_builder.py`):** Rule-based candidate findings with non-accusatory language validation, human `CONFIRM`/`REJECT` review states, and versioned `ReportLab` PDF reports.
+- **Security & Access Control:** Argon2id password hashing, JWT access tokens + HttpOnly refresh cookies, `ADMIN` / `ANALYST` / `VIEWER` RBAC, case-membership IDOR checks, and archived-case write restrictions.
 
 ---
 
-### Option B: Local Virtualenv Setup
+## Architecture
 
-1. **Backend Setup:**
-   ```bash
-   cd backend
-   python -m venv .venv
-   # Activate .venv (Windows: .venv\Scripts\activate | Linux: source .venv/bin/activate)
-   python -m pip install -e ".[dev]"
-   alembic upgrade head
-   python -m app.cli.demo_data --reset
-   uvicorn app.main:app --reload --port 8000
-   ```
-
-2. **Frontend Setup:**
-   ```bash
-   cd frontend
-   pnpm install
-   pnpm dev
-   ```
-
----
-
-## 🏗️ System Architecture & Services
-
-```
-                                  [ RAW EVIDENCE ]
-                  (CDR CSV, IP Logs, Bank Statements, Device Files)
-                                         │
-                                         ▼
-                             ┌───────────────────────┐
-                             │ Evidence Ingestion &  │
-                             │ SHA-256 Validation    │
-                             └───────────┬───────────┘
-                                         │
-                                         ▼
-                             ┌───────────────────────┐
-                             │  Entity Resolution    │
-                             │ (Exact/Fuzzy Matching)│
-                             └───────────┬───────────┘
-                                         │
-                   ┌─────────────────────┴─────────────────────┐
-                   ▼                                           ▼
-       ┌───────────────────────┐                   ┌───────────────────────┐
-       │   PostgreSQL 16 DB    │                   │   Neo4j Graph Engine  │
-       │ (Cases, Entities, DB) │                   │ (Node Topology, GDS)  │
-       └───────────┬───────────┘                   └───────────┬───────────┘
-                   │                                           │
-                   ▼                                           ▼
-       ┌───────────────────────┐                   ┌───────────────────────┐
-       │  scikit-learn ML      │                   │ NetworkX Analytics    │
-       │  (Isolation Forest)   │                   │ (PageRank, Louvain)   │
-       └───────────┬───────────┘                   └───────────┬───────────┘
-                   │                                           │
-                   └─────────────────────┬─────────────────────┘
-                                         │
-                                         ▼
-                             ┌───────────────────────┐
-                             │ Local GraphRAG Copilot│
-                             │ (Ollama / Read-Only)  │
-                             └───────────┬───────────┘
-                                         │
-                                         ▼
-                             ┌───────────────────────┐
-                             │ Human Finding Review  │
-                             │ & PDF Report Generator│
-                             └───────────────────────┘
+```mermaid
+flowchart LR
+    UI["Next.js 15 + React 19 UI"] -->|REST + Bearer JWT| API["FastAPI API (/api/v1)"]
+    API --> DB["SQLite (Default) or PostgreSQL 16"]
+    API --> ER["Entity Resolution (Normalization + difflib)"]
+    API -.->|Optional| NEO["Neo4j 5 Property Graph"]
+    API --> NX["NetworkX Analytics Fallback"]
+    API --> ML["scikit-learn Isolation Forest"]
+    API --> LLM["Ollama (Optional) / FakeLLM Fallback"]
+    API --> PDF["Human Review + ReportLab PDF"]
 ```
 
----
-
-## ⚙️ Service Fallback Architecture
-
-| Service | Mode | Fallback Behavior |
-|---------|------|-------------------|
-| **PostgreSQL 16** | **Required** | Primary application persistence (Cases, Entities, Evidence, Users). Defaults to local SQLite for standalone CLI runs. |
-| **Neo4j 5 Graph** | **Optional** | Gracefully falls back to **NetworkX** runtime analytics engine if Neo4j is offline. |
-| **Ollama Local AI** | **Optional** | Gracefully falls back to **`FakeLLMProvider`** returning grounded evidence summaries if Ollama is offline. |
+For full pipeline, data-model, and guardrail details, see [docs/TECHNICAL_OVERVIEW.md](docs/TECHNICAL_OVERVIEW.md).
 
 ---
 
-## 🧪 Testing & CI Verification
+## Quick Start (Windows PowerShell — Native Setup)
 
-The repository enforces automated quality checks via GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)):
+No Docker, PostgreSQL, Neo4j, or Ollama server is required to run locally: SQLite, NetworkX, and `FakeLLMProvider` run out-of-the-box.
+
+### Prerequisites
+
+- Python `3.12.x`
+- Node.js `22.x` and `pnpm` `9.x`
+
+### 1. Clone and Configure
 
 ```powershell
-# 1. Run Backend Test Suite (106 tests passed)
+git clone https://github.com/Tejas190605/InvestiGraphAI.git
+cd InvestiGraphAI
+Copy-Item .env.example .env
+```
+
+### 2. Backend Setup, Migrations & Synthetic Demo Data
+
+```powershell
 cd backend
-.venv\Scripts\python.exe -m pytest
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
 
-# 2. Run Frontend Typecheck
+# Run Alembic migrations (defaults to sqlite:///./data/investigraph.db)
+$env:JWT_SECRET = "local-dev-secret-change-in-production-32bytes"
+alembic upgrade head
+
+# Seed synthetic demonstration case (CASE-DEMO-001)
+python -m app.cli.demo_data
+
+# Start FastAPI backend
+uvicorn app.main:app --reload --port 8000
+```
+
+> **Note:** To remove the synthetic demo case later, run `python -m app.cli.demo_data --reset`.
+
+### 3. Frontend Setup (New Terminal)
+
+```powershell
 cd frontend
-npx.cmd tsc --noEmit
+pnpm install
+pnpm dev
+```
 
-# 3. Run Frontend Production Build
-cd frontend
-npm.cmd run build
+Open `http://localhost:3000/login` and sign in with the seeded synthetic demo credentials:
+- **Username:** `demo_investigator`
+- **Password:** `DemoPassword123!`
 
-# 4. Run Code Hygiene Check
-git diff --check
+### Optional: Docker Compose (PostgreSQL + Neo4j + Ollama)
+
+If you want PostgreSQL 16, Neo4j 5, and Ollama running via containers:
+
+```powershell
+docker compose up -d
+docker compose exec backend alembic upgrade head
+docker compose exec backend python -m app.cli.demo_data
 ```
 
 ---
 
-## 📚 Technical Documentation Index
+## Environment Variables
 
-- **[Portfolio Summary](docs/PORTFOLIO_SUMMARY.md)** — Comprehensive engineering narrative.
-- **[System Architecture](docs/ARCHITECTURE.md)** — Data ownership, component boundaries, and pipeline flow.
-- **[Technology Stack Matrix](docs/TECH_STACK.md)** — Detailed framework, database, and library specifications.
-- **[Feature Implementation Matrix](docs/FEATURE_MATRIX.md)** — Feature status across Phases 1–16.
-- **[Release Checklist](docs/RELEASE_CHECKLIST.md)** — Comprehensive audit checklist across Sections A–Q.
-- **[Deployment Guide](docs/DEPLOYMENT.md)** — Docker Compose, environment settings, and health probes.
-- **[Local Development Setup](docs/DEVELOPMENT.md)** — Virtualenv, pnpm, Alembic migrations, and demo data.
-- **[Troubleshooting Guide](docs/TROUBLESHOOTING.md)** — Diagnostics for port conflicts and service fallbacks.
-- **[5-Minute Technical Product Walkthrough](docs/DEMO_GUIDE.md)** — Timed investigation demonstration script.
-- **[Design System Specification](docs/DESIGN_SYSTEM.md)** — Surface levels, typography, and card policies.
-- **[Security & RBAC Audit](docs/SECURITY_AUDIT.md)** — Security boundaries, IDOR, and AI safety rules.
-- **[AI & ML Evaluation Metrics](docs/EVALUATION.md)** — Grounded GraphRAG and Isolation Forest benchmarks.
+| Variable | Required | Default / Example | Purpose |
+|---|---|---|---|
+| `DATABASE_URL` | No | `sqlite:///./data/investigraph.db` | Relational database URL (PostgreSQL 16 in Docker/prod) |
+| `JWT_SECRET` | Yes (prod) | Dev placeholder in `.env.example` | Secret for HS256 JWT signing |
+| `CORS_ORIGINS` | No | `http://localhost:3000,http://127.0.0.1:3000` | Allowed browser origins |
+| `NEXT_PUBLIC_API_URL` | No | `http://localhost:8000` | Backend origin used by Next.js services (`NEXT_PUBLIC_API_BASE_URL` also supported) |
+| `NEO4J_URI` | Optional | `bolt://neo4j:7687` | Enables Neo4j property graph (falls back to NetworkX when unset/offline) |
+| `OLLAMA_BASE_URL` | Optional | `http://ollama:11434` | Enables local Ollama inference (falls back to `FakeLLMProvider` when unset/offline) |
+
+---
+
+## Screenshots (Synthetic `CASE-DEMO-001`)
+
+| Cases Dashboard | Case Command Center |
+|---|---|
+| ![Investigation Cases](docs/screenshots/01_cases_list.png) | ![Case Command Center](docs/screenshots/02_case_overview.png) |
+
+| ML Anomaly Prioritization | Case Findings & Review |
+|---|---|
+| ![Anomaly Detection](docs/screenshots/04_anomaly_detection.png) | ![Case Findings](docs/screenshots/06_findings_review.png) |
+
+| Grounded AI Copilot | Structural Graph Analytics |
+|---|---|
+| ![AI Copilot](docs/screenshots/05_ai_copilot.png) | ![Graph Analytics](docs/screenshots/03_graph_analytics.png) |
+
+---
+
+## Testing & Verification
+
+```powershell
+# Backend test suite
+cd backend
+.\.venv\Scripts\python.exe -m pytest
+
+# Frontend typecheck, lint & production build
+cd ..\frontend
+pnpm typecheck
+pnpm lint
+pnpm build
+```
+
+---
+
+## Known Limitations
+
+- Anomaly scores and graph centrality metrics indicate statistical patterns in ingested data; they do not establish wrongdoing or legal attribution.
+- Isolation Forest scoring requires at least `5` canonical entities in a case (`INSUFFICIENT_DATA` otherwise).
+- When Ollama is offline, the AI assistant returns deterministic retrieved-context summaries via `FakeLLMProvider` rather than open-ended LLM generation.
+- When Neo4j is not configured or unprojected, the Graph Analytics workspace shows `PROJECTION: STALE` and `0` analyzed nodes until evidence/entities are projected.
+
+---
+
+## Supporting Documentation
+
+- [Technical Overview](docs/TECHNICAL_OVERVIEW.md) — Architecture, pipeline, algorithms, and boundaries
+- [API Reference](docs/API.md) — Endpoint contracts under `/api/v1`
+- [Database Schema](docs/DATABASE.md) — SQLAlchemy models and Alembic migrations
+- [Security Audit](docs/SECURITY_AUDIT.md) — RBAC, IDOR, upload validation, and prompt-injection checks
+- [Evaluation Report](docs/EVALUATION.md) — Synthetic benchmark and ML configuration
+
+## License
+
+Released under the [MIT License](LICENSE).

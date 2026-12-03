@@ -70,7 +70,7 @@ This guide details containerized deployment, environment management, health prob
 | `NEO4J_USERNAME` | Optional | `neo4j` | Neo4j authentication username |
 | `NEO4J_PASSWORD` | Optional | `investigraph_dev_only` | Neo4j authentication password |
 | `OLLAMA_BASE_URL` | Optional | `http://ollama:11434` | Ollama local AI HTTP endpoint (FakeLLM fallback if offline) |
-| `NEXT_PUBLIC_API_BASE_URL` | Yes | `http://localhost:8000` | Public API endpoint accessed by browser client |
+| `NEXT_PUBLIC_API_URL` | Optional | `http://localhost:8000` | Public API endpoint accessed by browser client (`NEXT_PUBLIC_API_BASE_URL` also supported) |
 
 ---
 

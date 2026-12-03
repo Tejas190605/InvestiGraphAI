@@ -24,6 +24,6 @@ Evaluated against synthetic scenario datasets (`CASE-DEMO-001`):
 
 ## 3. ML Isolation Forest Anomaly Detection
 
-- **Algorithm**: `scikit-learn` Isolation Forest ($n\_estimators=100$, $contamination=0.1$).
-- **Score Directionality**: Verified $0.0 = \text{ordinary}$ and $1.0 = \text{highly anomalous}$.
-- **Small-Data Handling**: Returns `INSUFFICIENT_DATA` status gracefully when entity sample size $< 2$.
+- **Algorithm**: `scikit-learn` Isolation Forest (`n_estimators=200`, `contamination="auto"`, `random_state=42`) with `StandardScaler` preprocessing across 15 entity features.
+- **Score Directionality**: Normalized so `0.0` indicates ordinary baseline behavior and `1.0` indicates highest relative anomaly priority.
+- **Small-Data Handling**: Returns `INSUFFICIENT_DATA` status gracefully when entity sample size `< 5` (`MIN_ENTITIES_FOR_ML = 5`).

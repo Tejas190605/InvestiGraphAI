@@ -1,6 +1,7 @@
+import { getApiOrigin } from "@/lib/api-base";
 import { ApiError, SessionResponse, User } from "@/types/auth";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE = getApiOrigin();
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
