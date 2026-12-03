@@ -10,6 +10,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.models.auth import Role, RoleName, User
 from app.models.case import Case, CaseMember, CaseMemberRole, CasePriority, CaseStatus
+from app.models.entity import CanonicalEntity, EntityStatus
 from app.schemas.auth import AuthenticatedUser, LoginRequest, MessageResponse, SessionResponse
 from app.services.authentication import AuthenticationService, to_authenticated_user
 from app.services.passwords import hash_password
@@ -71,6 +72,49 @@ def demo_session(response: Response, session: Annotated[Session, Depends(get_db)
         session.add(demo_case)
         session.flush()
         session.add(CaseMember(case_id=demo_case.id, user_id=demo_user.id, role=CaseMemberRole.LEAD.value))
+
+    if session.scalar(select(CanonicalEntity).where(CanonicalEntity.case_id == demo_case.id)) is None:
+        session.add_all([
+            CanonicalEntity(
+                case_id=demo_case.id,
+                entity_id="ENT-042-01",
+                entity_type="PERSON",
+                canonical_name="Vikram Mehta (Synthetic)",
+                status=EntityStatus.CONFIRMED.value,
+                confidence=0.96,
+                metadata_json={"relationships": [
+                    {"target": "ENT-042-02", "type": "OWNS"},
+                    {"target": "ENT-042-03", "type": "TRANSFERRED_TO"},
+                ]},
+            ),
+            CanonicalEntity(
+                case_id=demo_case.id,
+                entity_id="ENT-042-02",
+                entity_type="ORGANIZATION",
+                canonical_name="ShadowLink Holdings Ltd (Synthetic)",
+                status=EntityStatus.CONFIRMED.value,
+                confidence=0.94,
+                metadata_json={"relationships": [{"target": "ENT-042-04", "type": "USES"}]},
+            ),
+            CanonicalEntity(
+                case_id=demo_case.id,
+                entity_id="ENT-042-03",
+                entity_type="ACCOUNT",
+                canonical_name="ACC-9941-SYNTH",
+                status=EntityStatus.RESOLVED.value,
+                confidence=0.91,
+                metadata_json={"relationships": [{"target": "ENT-042-02", "type": "ASSOCIATED_WITH"}]},
+            ),
+            CanonicalEntity(
+                case_id=demo_case.id,
+                entity_id="ENT-042-04",
+                entity_type="DOMAIN",
+                canonical_name="shadowlink-demo.example",
+                status=EntityStatus.RESOLVED.value,
+                confidence=0.89,
+                metadata_json={},
+            ),
+        ])
 
     session.commit()
     result, refresh_token = AuthenticationService(session, settings)._new_session(demo_user)
