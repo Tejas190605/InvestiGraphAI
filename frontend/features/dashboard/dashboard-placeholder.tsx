@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, GitFork, ShieldAlert, FolderKanban, Activity } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { getApiOrigin } from "@/lib/api-base";
 
@@ -70,9 +69,7 @@ export function DashboardPlaceholder() {
             href={`/cases/${primaryCase.id}`}
             className="inline-flex items-center gap-2 rounded-lg bg-[#3dd3b2] px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-[#34be9f]"
           >
-            <GitFork className="h-4 w-4" />
-            Open Graph Workspace
-            <ArrowRight className="h-4 w-4" />
+            Open Graph Workspace →
           </Link>
         )}
       </div>
@@ -81,7 +78,7 @@ export function DashboardPlaceholder() {
         <article className="rounded-xl border border-slate-800 bg-[#111927] p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Active Cases</span>
-            <FolderKanban className="h-4 w-4 text-[#3dd3b2]" />
+            <span className="text-[#3dd3b2]">●</span>
           </div>
           <p className="mt-3 text-2xl font-bold tabular-nums text-white">{loading ? "—" : cases.length}</p>
           <p className="mt-1 text-xs text-slate-500">Scoped to {user?.username || "analyst"}</p>
@@ -89,7 +86,7 @@ export function DashboardPlaceholder() {
         <article className="rounded-xl border border-slate-800 bg-[#111927] p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Graph Entities</span>
-            <GitFork className="h-4 w-4 text-cyan-400" />
+            <span className="text-cyan-400">◆</span>
           </div>
           <p className="mt-3 text-2xl font-bold tabular-nums text-white">
             {graphStats ? graphStats.node_count : loading ? "—" : 0}
@@ -99,7 +96,7 @@ export function DashboardPlaceholder() {
         <article className="rounded-xl border border-slate-800 bg-[#111927] p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Mapped Relationships</span>
-            <Activity className="h-4 w-4 text-emerald-400" />
+            <span className="text-emerald-400">⇄</span>
           </div>
           <p className="mt-3 text-2xl font-bold tabular-nums text-white">
             {graphStats ? graphStats.relationship_count : loading ? "—" : 0}
@@ -109,7 +106,7 @@ export function DashboardPlaceholder() {
         <article className="rounded-xl border border-slate-800 bg-[#111927] p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-400">
             <span>Case Priority</span>
-            <ShieldAlert className="h-4 w-4 text-amber-400" />
+            <span className="text-amber-400">▲</span>
           </div>
           <p className="mt-3 text-2xl font-bold text-amber-300">{primaryCase?.priority || "HIGH"}</p>
           <p className="mt-1 text-xs text-slate-500">Status: {primaryCase?.status || "ACTIVE"}</p>
@@ -144,8 +141,7 @@ export function DashboardPlaceholder() {
                   href={`/cases/${c.id}`}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[#3dd3b2]/50 hover:text-white"
                 >
-                  Inspect Case & Graph
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  Inspect Case &amp; Graph →
                 </Link>
               </div>
             ))}
