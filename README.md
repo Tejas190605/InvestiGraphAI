@@ -69,7 +69,7 @@ python -m pip install -e ".[dev]"
 $env:JWT_SECRET = "local-dev-secret-change-in-production-32bytes"
 alembic upgrade head
 
-# Seed synthetic demonstration case (CASE-DEMO-001)
+# Seed 25 synthetic demonstration cases & 125 entities (plus CASE-DEMO-001)
 python -m app.cli.demo_data
 
 # Start FastAPI backend
