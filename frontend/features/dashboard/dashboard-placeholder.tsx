@@ -31,13 +31,13 @@ export function DashboardPlaceholder() {
       return;
     }
     const apiBase = getApiOrigin();
-    fetch(`${apiBase}/api/v1/cases?limit=100`, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      credentials: "include",
-    })
-      .then((r) => (r.ok ? r.json() : { items: [] }))
-      .then(async (data) => {
-        const items: CaseItem[] = data?.items || [];
+    Promise.all([
+      fetch(`${apiBase}/api/v1/cases?page=1`, { headers: { Authorization: `Bearer ${accessToken}` }, credentials: "include" }).then((r) => (r.ok ? r.json() : { items: [] })),
+      fetch(`${apiBase}/api/v1/cases?page=2`, { headers: { Authorization: `Bearer ${accessToken}` }, credentials: "include" }).then((r) => (r.ok ? r.json() : { items: [] })),
+    ])
+      .then(async ([p1, p2]) => {
+        const merged = [...(p1?.items || []), ...(p2?.items || [])];
+        const items: CaseItem[] = Array.from(new Map(merged.map((c: CaseItem) => [c.id, c])).values());
         setCases(items);
         if (items[0]?.id) {
           setCompareA(items[0].id);
