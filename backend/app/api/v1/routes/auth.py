@@ -117,6 +117,8 @@ def demo_session(response: Response, session: Annotated[Session, Depends(get_db)
         ])
 
     session.commit()
+    from app.services.demo_seed import ensure_demo_cases
+    ensure_demo_cases(session, demo_user)
     result, refresh_token = AuthenticationService(session, settings)._new_session(demo_user)
     set_refresh_cookie(response, refresh_token, settings)
     return result
